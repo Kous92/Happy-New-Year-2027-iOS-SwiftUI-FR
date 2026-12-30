@@ -82,6 +82,7 @@ import Combine
     }
     
     func checkImage() -> Bool {
-        showImage && !image.isEmpty
+        print("Image actuelle: \(image)")
+        return showImage && !image.isEmpty
     }
 }

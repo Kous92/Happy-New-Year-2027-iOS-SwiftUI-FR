@@ -14,18 +14,19 @@ struct CelebrationView: View {
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     
     var body: some View {
-        ZStack {
-            if viewModel.checkImage() {
-                Image(viewModel.image)
-                    .resizable()
-                    .ignoresSafeArea(.all)
-                    .transition(.opacity)
-                    .opacity(viewModel.showImage ? 1 : 0)
-                    .zIndex(1)
-            }
-            
-            GeometryReader { geometry in
-                let hasRegularWidth = horizontalSizeClass == .regular
+        GeometryReader { geometry in
+            let hasRegularWidth = horizontalSizeClass == .regular
+            let usesLandscapeImage = geometry.size.width > geometry.size.height || hasFoldableDisplay(in: geometry)
+
+            ZStack {
+                if viewModel.checkImage() {
+                    Image(usesLandscapeImage ? viewModel.image + "Landscape" : viewModel.image)
+                        .resizable()
+                        .ignoresSafeArea(.all)
+                        .transition(.opacity)
+                        .opacity(viewModel.showImage ? 1 : 0)
+                        .zIndex(1)
+                }
 
                 ZStack(alignment: .topLeading) {
                     Button {
@@ -36,6 +37,9 @@ struct CelebrationView: View {
                             .font(.system(size: 40, weight: .semibold))
                             .glowBorder(color: .black, lineWidth: 3)
                             .padding(10)
+                    }
+                    .transaction { transaction in
+                        transaction.animation = nil
                     }
                     .glassEffect(.clear.interactive())
                     .padding(12)
@@ -79,7 +83,7 @@ struct CelebrationView: View {
                     if viewModel.showSecondText {
                         VStack {
                             Spacer()
-                            Text(NSLocalizedString(viewModel.newYearMessage, comment: ""))
+                            Text(LocalizedStringKey(viewModel.newYearMessage))
                                 .font(.scalableSystem(
                                     size: min(
                                         Constants.HappyNewYearAnimation.messageFontSize,
@@ -97,13 +101,14 @@ struct CelebrationView: View {
                                 .padding(.horizontal, 12)
                             Spacer().frame(height: geometry.size.height * Constants.HappyNewYearAnimation.messageBottomPaddingFraction)
                         }
-                        .accessibilityLabel(NSLocalizedString(viewModel.newYearMessage, comment: ""))
+                        .accessibilityLabel(Text(LocalizedStringKey(viewModel.newYearMessage)))
                         .frame(maxWidth: geometry.size.width * 0.9)
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     }
                 }
+                .frame(width: geometry.size.width, height: geometry.size.height, alignment: .topLeading)
+                .zIndex(2)
             }
-            .zIndex(2)
         }
         .task {
             await viewModel.initData()
@@ -136,6 +141,17 @@ struct CelebrationView: View {
         }.background(.black)
     }
     
+    private func hasFoldableDisplay(in geometry: GeometryProxy) -> Bool {
+        if #available(iOS 27.1, *) {
+            return !geometry.reservedRegions(
+                kind: .division,
+                options: .includeInactive
+            ).isEmpty
+        }
+
+        return false
+    }
+
     private func switchImageAnimation() {
         // 1) Effet de fondu de 1 seconde
         withAnimation(Animation.easeInOut(duration: 1)) {
@@ -165,13 +181,13 @@ struct CelebrationView: View {
 #Preview("Celebration (English)") {
     CelebrationView()
         .preferredColorScheme(.dark)
-        .environment(\.locale, Locale(identifier: "kab-DZ"))
+        .environment(\.locale, Locale(identifier: "en"))
 }
 
 #Preview("Celebration (Français)") {
     CelebrationView()
         .preferredColorScheme(.dark)
-        .environment(\.locale, Locale(identifier: "kab-DZ"))
+        .environment(\.locale, Locale(identifier: "fr"))
 }
 
 #Preview("Celebration (Kabyle)") {

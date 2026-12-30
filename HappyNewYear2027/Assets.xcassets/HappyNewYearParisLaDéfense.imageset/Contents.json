@@ -1,0 +1,23 @@
+{
+  "images" : [
+    {
+      "filename" : "Paris La Défense · Multicolore · Portrait.png",
+      "idiom" : "universal",
+      "scale" : "1x"
+    },
+    {
+      "filename" : "Paris La Défense · Multicolore · Portrait@2x.png",
+      "idiom" : "universal",
+      "scale" : "2x"
+    },
+    {
+      "filename" : "Paris La Défense · Multicolore · Portrait@3x.png",
+      "idiom" : "universal",
+      "scale" : "3x"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
